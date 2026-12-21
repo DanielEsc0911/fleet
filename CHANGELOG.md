@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
+### Changed
+- New four-triangle mark: the architect and its crew. It's used in the README assets and in the installer's terminal art.
+- The installer's `--lang` now rejects a missing or unknown value, and Spanish step labels fit their column.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
