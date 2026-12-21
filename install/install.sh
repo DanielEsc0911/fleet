@@ -125,19 +125,19 @@ mark_lines() {
             }
         }' <<'CELLS'
                 
-         aaaaaaa
-          aaaaaa
-           aaaaa
-            aaaa
- tttt        aaa
-  ttt         aa
-   tt          a
-    t          
-                
-         tttt   
-          ttt   
-           tt   
-            t   
+ aaaaaaaa tttt  
+ aaaaaaa  ttt   
+ aaaaaa   tt    
+ aaaaa    t     
+ aaaa           
+ aaa  tttttt    
+ aa   ttttt     
+ a    tttt      
+      ttt       
+ tttt tt        
+ ttt  t         
+ tt             
+ t              
                 
                 
 CELLS
