@@ -7,17 +7,20 @@ REAL_PATH=$PATH
 rel=$TMP/root
 mkdir -p "$TMP/pkg1"
 sh "$ROOT/scripts/package.sh" "$TMP/pkg1" >/dev/null || { echo "package.sh failed"; exit 1; }
-mkdir -p "$rel/download/v1.0.0" "$rel/download/v1.0.1"
-cp "$TMP/pkg1/"* "$rel/download/v1.0.0/"
+built=$(cat "$ROOT/VERSION")
 
-# v1.0.1: same tree with VERSION edited, repacked.
-mkdir "$TMP/re"
-(cd "$TMP/re" && tar -xzf "$TMP/pkg1/fleet-1.0.0.tar.gz" && mv fleet-1.0.0 fleet-1.0.1 &&
-  echo 1.0.1 > fleet-1.0.1/VERSION && tar -cf - fleet-1.0.1 | gzip -n > "$rel/download/v1.0.1/fleet-1.0.1.tar.gz")
-cp "$TMP/pkg1/install.sh" "$rel/download/v1.0.1/"
-(cd "$rel/download/v1.0.1" &&
-  if command -v sha256sum >/dev/null 2>&1; then h=$(sha256sum fleet-1.0.1.tar.gz); else h=$(shasum -a 256 fleet-1.0.1.tar.gz); fi
-  printf '%s  fleet-1.0.1.tar.gz\n' "${h%% *}" > SHA256SUMS)
+# Fixture releases 1.0.0 and 1.0.1, repacked from whatever version the repo is at.
+fixture() {
+  mkdir -p "$rel/download/v$1" "$TMP/re-$1"
+  (cd "$TMP/re-$1" && tar -xzf "$TMP/pkg1/fleet-$built.tar.gz" && { [ "$built" = "$1" ] || mv "fleet-$built" "fleet-$1"; } &&
+    echo "$1" > "fleet-$1/VERSION" && tar -cf - "fleet-$1" | gzip -n > "$rel/download/v$1/fleet-$1.tar.gz")
+  cp "$TMP/pkg1/install.sh" "$rel/download/v$1/"
+  (cd "$rel/download/v$1" &&
+    if command -v sha256sum >/dev/null 2>&1; then h=$(sha256sum "fleet-$1.tar.gz"); else h=$(shasum -a 256 "fleet-$1.tar.gz"); fi
+    printf '%s  fleet-%s.tar.gz\n' "${h%% *}" "$1" > SHA256SUMS)
+}
+fixture 1.0.0
+fixture 1.0.1
 
 FLEET_BASE=file://$rel
 export FLEET_BASE
