@@ -211,6 +211,7 @@ sha256() {
 
 os_name() {
     if [ -r /etc/os-release ]; then
+        # shellcheck disable=SC1091
         (. /etc/os-release && echo "${PRETTY_NAME:-Linux}")
     elif [ "$(uname -s)" = Darwin ]; then
         echo "macOS $(sw_vers -productVersion 2>/dev/null || true)"
@@ -420,7 +421,7 @@ main() {
         esac
     done
 
-    [ "$skip" = 1 ] && { echo "$(t "--lang needs en or es" "--lang necesita en o es")" >&2; usage >&2; exit 2; }
+    [ "$skip" = 1 ] && { printf '%s\n' "$(t "--lang needs en or es" "--lang necesita en o es")" >&2; usage >&2; exit 2; }
 
     work=$(mktemp -d)
     trap 'rm -rf "$work"; [ "$fancy" = 1 ] && printf "\033[?25h"' EXIT

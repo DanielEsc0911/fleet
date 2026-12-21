@@ -43,7 +43,7 @@ sandbox() {
   make_path "$TMP/bin"
   PATH=$TMP/bin
   export PATH
-  if command -v dash >/dev/null 2>&1; then SH=dash; else SH=sh; fi
+  if command -v dash >/dev/null 2>&1; then SH="dash"; else SH="sh"; fi
 }
 
 finish_tests() {
