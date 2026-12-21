@@ -1,0 +1,31 @@
+{
+  "name": "fleet",
+  "version": "1.0.0",
+  "description": "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan.",
+  "author": { "name": "Daniel Escalona", "url": "https://daer.dev" },
+  "homepage": "https://fleet.daer.dev",
+  "repository": "https://github.com/DanielEsc0911/fleet",
+  "license": "MIT",
+  "keywords": ["orchestration", "subagents", "planning", "code-review", "workflow"],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "fleet",
+    "shortDescription": "One architect. A fleet of cheap hands.",
+    "longDescription": "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan.",
+    "developerName": "Daniel Escalona",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "/fleet plan add a settings page",
+      "/fleet go fix the flaky login test",
+      "/fleet plan migrate the API to the new auth library"
+    ],
+    "websiteURL": "https://fleet.daer.dev",
+    "supportURL": "https://github.com/DanielEsc0911/fleet/issues",
+    "brandColor": "#B83A0E",
+    "composerIcon": "./assets/fleet-mark.svg",
+    "logo": "./assets/fleet-mark.svg",
+    "screenshots": []
+  }
+}

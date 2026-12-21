@@ -1,0 +1,13 @@
+{
+  "name": "fleet",
+  "owner": { "name": "Daniel Escalona" },
+  "plugins": [
+    {
+      "name": "fleet",
+      "description": "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan.",
+      "version": "1.0.0",
+      "source": "./",
+      "author": { "name": "Daniel Escalona", "url": "https://daer.dev" }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y dash shellcheck
+      - name: Check tag matches VERSION
+        run: |
+          VERSION=$(cat VERSION)
+          [ "$GITHUB_REF_NAME" = "v$VERSION" ] || { echo "tag $GITHUB_REF_NAME does not match VERSION $VERSION"; exit 1; }
+      - run: sh tests/run.sh
+      - run: sh scripts/package.sh dist
+      - name: Publish
+        run: |
+          VERSION=$(cat VERSION)
+          awk -v v="$VERSION" '/^## \[/ { p = (index($0, "[" v "]") > 0); next } p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "fleet $VERSION" --notes-file notes.md
