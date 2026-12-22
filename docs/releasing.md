@@ -8,13 +8,14 @@ The release workflow (`.github/workflows/release.yml`) tests, packages and publi
 
 ## npm
 
-The `fleet-skill` package bundles the installer and that version's release files. npm versions cannot be replaced, so never publish by hand from a tree that differs from its tag. One-time setup:
+The `fleet-skill` package bundles the installer and that version's release files. After the GitHub release, the `npm` job in the same workflow publishes it through npm trusted publishing, so no token is stored. It runs only while the Actions variable `NPM_PUBLISH` is `true`.
 
-1. Release a new version with the steps above, one that includes `scripts/npm-package.sh`. Do not publish 1.0.2: its tag does not have this package.
-2. `npm login`
-3. From a clean checkout of that new tag, run `scripts/npm-package.sh`.
-4. `cd dist-npm && npm publish`
-5. On npmjs.com, open the package settings and add a trusted publisher: GitHub Actions, user `DanielEsc0911`, repository `fleet`, workflow `release.yml`. Allow `npm publish`. npm drops the publisher if nothing is published through it within 2 days, so tag a release soon or add it again.
-6. In the GitHub repository, set the Actions variable `NPM_PUBLISH` to `true`.
+If the job fails, fix the cause and re-run it from the Actions page. npm versions cannot be replaced, so never publish by hand from a tree that differs from its tag.
 
-The first automatic publish is the next tag after the one you published by hand (the same version cannot be published twice). From then on, tags publish by themselves. No token is needed.
+The trusted publisher is set once, from a terminal, by an owner of the npm package (needs npm 11.15 or later and asks for 2FA):
+
+```sh
+npm trust github fleet-skill --file release.yml --repo DanielEsc0911/fleet --allow-publish
+```
+
+npm drops a new publisher if nothing is published through it within 2 days, so release soon after adding it. `npm trust list fleet-skill` shows whether it is set.
