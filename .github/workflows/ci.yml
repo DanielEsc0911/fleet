@@ -15,10 +15,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # macOS ships dash. Homebrew has no Intel build of shellcheck, so only Linux lints.
       - name: Install tools (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get install -y dash shellcheck
-      - name: Install tools (macOS)
-        if: runner.os == 'macOS'
-        run: brew install dash shellcheck
       - run: sh tests/run.sh
