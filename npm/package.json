@@ -1,6 +1,6 @@
 {
   "name": "fleet-skill",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Install and update the fleet skill for Claude Code, OpenCode, Codex and more.",
   "bin": {
     "fleet-skill": "fleet.js"
@@ -26,9 +26,34 @@
   "keywords": [
     "fleet",
     "skill",
+    "skills",
+    "agent-skills",
     "agents",
+    "ai",
+    "ai-agents",
+    "coding-agents",
+    "subagents",
+    "multi-agent",
+    "orchestration",
+    "agent-orchestration",
+    "orchestrator",
+    "parallel-agents",
+    "workflow",
+    "automation",
+    "planning",
+    "code-review",
+    "llm",
+    "cli",
+    "claude",
     "claude-code",
     "opencode",
-    "codex"
+    "codex",
+    "antigravity",
+    "kimi-code",
+    "mimo-code",
+    "cursor",
+    "copilot-cli",
+    "qwen-code",
+    "kiro"
   ]
 }

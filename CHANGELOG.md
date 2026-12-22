@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
+### Changed
+- New README and more search keywords for the npm package.
+- Version tags now publish `fleet-skill` to npm from GitHub Actions, after the GitHub release.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
