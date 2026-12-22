@@ -3,7 +3,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-manifests=".claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json"
+manifests=".claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json npm/package.json"
 
 manifest_version() {
   sed -n 's/^.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*$/\1/p' "$root/$1" | head -n 1
