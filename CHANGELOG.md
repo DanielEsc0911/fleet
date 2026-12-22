@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The installer uses Ember vermilion and teal for its banner and text on truecolor terminals, with a 256-colour fallback.
+
 ## [1.0.1] - 2026-12-21
 
 ### Changed

@@ -33,8 +33,13 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
 fi
 
 if [ "$fancy" = 1 ]; then
-    reset=$(printf '\033[0m') bold=$(printf '\033[1m') accent=$(printf '\033[38;5;166m')
-    sea=$(printf '\033[38;5;30m') muted=$(printf '\033[38;5;243m') alarm=$(printf '\033[38;5;167m')
+    case ${COLORTERM:-} in
+        truecolor|24bit) accent_code='2;228;87;46' sea_code='2;31;131;128' ;;
+        *) accent_code='5;166' sea_code='5;30' ;;
+    esac
+    reset=$(printf '\033[0m') bold=$(printf '\033[1m')
+    accent=$(printf '\033[38;%sm' "$accent_code") sea=$(printf '\033[38;%sm' "$sea_code")
+    muted=$(printf '\033[38;5;243m') alarm=$(printf '\033[38;5;167m')
     dot='·' ellipsis='…' cross='✗' arrow='→' rule='─────────────────────'
     tri_on='▸' tri_off='▹'
 else
@@ -104,10 +109,10 @@ tilde() {
 
 # Two cell rows print as one text row of half blocks. a is the lead, t the trailing pair.
 mark_lines() {
-    awk -v accent=166 -v sea=30 '
+    awk -v accent="$accent_code" -v sea="$sea_code" '
         function slot(role) { return role == "a" ? accent : role == "t" ? sea : "" }
-        function fg(colour) { return "\033[38;5;" colour "m" }
-        function bg(colour) { return "\033[48;5;" colour "m" }
+        function fg(colour) { return "\033[38;" colour "m" }
+        function bg(colour) { return "\033[48;" colour "m" }
         { rows[NR] = $0 }
         END {
             for (row = 1; row <= NR; row += 2) {

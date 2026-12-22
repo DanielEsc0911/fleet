@@ -5,7 +5,7 @@
 <h1 align="center">fleet</h1>
 
 <p align="center">
-  <b>One architect. A fleet of cheap hands.</b><br>
+  <b>Think big. Spend small. Ship more.</b><br>
   A small orchestration skill for Claude Code, OpenCode and Codex: your main agent plans, briefs and judges, and cheap throwaway subagents do the work.
 </p>
 

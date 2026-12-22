@@ -11,7 +11,7 @@
   "hooks": {},
   "interface": {
     "displayName": "fleet",
-    "shortDescription": "One architect. A fleet of cheap hands.",
+    "shortDescription": "Think big. Spend small. Ship more.",
     "longDescription": "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan.",
     "developerName": "Daniel Escalona",
     "category": "Developer Tools",
@@ -23,7 +23,7 @@
     ],
     "websiteURL": "https://fleet.daer.dev",
     "supportURL": "https://github.com/DanielEsc0911/fleet/issues",
-    "brandColor": "#B83A0E",
+    "brandColor": "#E4572E",
     "composerIcon": "./assets/fleet-mark.svg",
     "logo": "./assets/fleet-mark.svg",
     "screenshots": []
