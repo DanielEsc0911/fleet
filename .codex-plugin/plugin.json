@@ -1,6 +1,6 @@
 {
   "name": "fleet",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan.",
   "author": { "name": "Daniel Escalona", "url": "https://daer.dev" },
   "homepage": "https://fleet.daer.dev",

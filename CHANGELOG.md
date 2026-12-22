@@ -4,7 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-21
+
 ### Changed
+- New tagline: "Think big. Spend small. Ship more." in the README and Codex plugin.
+- Mark asset and plugin brand colour use the Ember palette.
 - The installer uses Ember vermilion and teal for its banner and text on truecolor terminals, with a 256-colour fallback.
 
 ## [1.0.1] - 2026-12-21
