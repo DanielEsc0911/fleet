@@ -10,6 +10,29 @@ base=${FLEET_BASE:-https://github.com/DanielEsc0911/fleet/releases}
 fleet_home=${FLEET_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/fleet}
 claude_link=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/fleet
 agents_link=$HOME/.agents/skills/fleet
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+
+# Harnesses that read ~/.agents/skills, so one link serves them all.
+# flag|name|how to call the skill|command|config folder|agent files
+# The folder is empty where other tools create it too (VS Code makes ~/.copilot).
+shared_harnesses() {
+    cat <<LIST
+codex|Codex|\$fleet|codex|$HOME/.codex|$HOME/.codex/agents
+opencode|OpenCode|/fleet|opencode|$config/opencode|$config/opencode/agents
+antigravity|Antigravity|/fleet|agy|$HOME/.gemini/config|$HOME/.gemini/config/agents
+kimi|Kimi Code|/skill:fleet|kimi|${KIMI_CODE_HOME:-$HOME/.kimi-code}|${KIMI_CODE_HOME:-$HOME/.kimi-code}/agents
+mimo|MiMo Code|/fleet|mimo|$config/mimocode|$config/mimocode/agents
+deepseek|DeepSeek Harness|/fleet|dsh|${DSH_HOME:-$HOME/.dsh}|
+cursor|Cursor|/fleet|cursor|$HOME/.cursor|$HOME/.cursor/agents
+grok|Grok Build|/fleet|grok|$HOME/.grok|$HOME/.grok/agents
+copilot|Copilot CLI|/fleet|copilot||${COPILOT_HOME:-$HOME/.copilot}/agents
+qwen|Qwen Code|/fleet|qwen|${QWEN_HOME:-$HOME/.qwen}|${QWEN_HOME:-$HOME/.qwen}/agents
+droid|Factory Droid|/fleet|droid|$HOME/.factory|$HOME/.factory/droids
+kilo|Kilo Code|/fleet|kilo|$config/kilo|$config/kilo/agents
+kiro|Kiro|/fleet|kiro-cli|$HOME/.kiro|$HOME/.kiro/agents
+auggie|Auggie|/skill:fleet|auggie|$HOME/.augment|$HOME/.augment/agents
+LIST
+}
 
 lang=en
 previous=
@@ -52,8 +75,11 @@ usage() {
     echo "$(t Usage Uso): curl -fsSL https://fleet.daer.dev/install.sh | sh -s -- [options]"
     echo
     echo "  --claude       $(t "link fleet into Claude Code" "enlaza fleet en Claude Code")"
-    echo "  --codex        $(t "link fleet into Codex" "enlaza fleet en Codex")"
-    echo "  --opencode     $(t "link fleet into OpenCode" "enlaza fleet en OpenCode")"
+    while IFS='|' read -r key name _; do
+        echo "  $(pad "--$key" 14) $(t "link fleet into" "enlaza fleet en") $name"
+    done <<LIST
+$(shared_harnesses)
+LIST
     echo "  -y, --yes      $(t "no questions; link every harness found" "sin preguntas; enlaza cada arnés encontrado")"
     echo "  --uninstall    $(t "remove the links and the installed copy" "quita los enlaces y la copia instalada")"
     echo "  --lang         $(t "en or es; by default, the one in your locale" "en o es; por defecto, el de tu sistema")"
@@ -226,14 +252,19 @@ os_name() {
 }
 
 detect() {
-    have_claude=0 have_codex=0 have_opencode=0
-    if command -v claude >/dev/null 2>&1 || [ -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" ]; then have_claude=1; fi
-    if command -v codex >/dev/null 2>&1 || [ -d "$HOME/.codex" ]; then have_codex=1; fi
-    if command -v opencode >/dev/null 2>&1 || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/opencode" ]; then have_opencode=1; fi
-    found=
-    [ "$have_claude" = 1 ] && found="Claude Code"
-    if [ "$have_codex" = 1 ]; then found="${found:+$found, }Codex"; fi
-    if [ "$have_opencode" = 1 ]; then found="${found:+$found, }OpenCode"; fi
+    have_claude=0 found='' found_shared='' found_names=''
+    if command -v claude >/dev/null 2>&1 || [ -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" ]; then
+        have_claude=1 found="Claude Code"
+    fi
+    while IFS='|' read -r key name _ command folder _; do
+        if command -v "$command" >/dev/null 2>&1 || { [ -n "$folder" ] && [ -d "$folder" ]; }; then
+            found_shared="$found_shared $key"
+            found_names="${found_names:+$found_names, }$name"
+        fi
+    done <<LIST
+$(shared_harnesses)
+LIST
+    [ -n "$found_names" ] && found="${found:+$found, }$found_names"
     [ -n "$found" ] || found=$(t none ninguno)
 }
 
@@ -265,6 +296,9 @@ write_facts() {
     else
         state="$(t Upgrading Actualizando) $old $arrow $version"
     fi
+    room=$(($(columns) - 14))
+    [ "$room" -ge 46 ] && room=$((room - 20))
+    [ "$fancy" = 1 ] || room=1000
     {
         echo "${bold}fleet${reset}  ${muted}$(t installer instalador)${reset}"
         echo "$muted$rule$reset"
@@ -272,7 +306,7 @@ write_facts() {
         echo "$(pad "$(t Installed Instalado)" 11)$state"
         echo "$(pad Release 11)$version"
         echo "$(pad "$(t Into En)" 11)$(tilde "$fleet_home")"
-        echo "$(pad "$(t Found Encontrado)" 11)$found"
+        echo "$(pad "$(t Found Encontrado)" 11)$(clip "$found" "$room")"
     } >"$work/facts"
 }
 
@@ -308,9 +342,9 @@ link_skill() {
 }
 
 ask() {
-    # $1 name, $2 detected (1/0); sets answer=1 or 0
+    # $1 question, $2 detected (1/0); sets answer=1 or 0
     if [ "$2" = 1 ]; then hint='[Y/n]'; else hint='[y/N]'; fi
-    printf '  %s %s ' "$(t "Link fleet into $1?" "¿Enlazar fleet en $1?")" "$hint" >/dev/tty
+    printf '  %s %s ' "$1" "$hint" >/dev/tty
     reply=
     read -r reply </dev/tty || reply=
     case $reply in
@@ -321,51 +355,62 @@ ask() {
 }
 
 choose() {
-    if [ "$explicit" = 0 ]; then
-        want_claude=$have_claude want_codex=$have_codex want_opencode=$have_opencode
-        if [ "$yes" = 0 ] && [ -r /dev/tty ] && (: </dev/tty) 2>/dev/null; then
-            ask "Claude Code" "$have_claude"; want_claude=$answer
-            ask "Codex" "$have_codex"; want_codex=$answer
-            ask "OpenCode" "$have_opencode"; want_opencode=$answer
-            echo
-        fi
+    [ "$explicit" = 0 ] || return 0
+    want_claude=$have_claude want_shared=0
+    [ -n "$found_shared" ] && want_shared=1
+    if [ "$yes" = 0 ] && [ -r /dev/tty ] && (: </dev/tty) 2>/dev/null; then
+        ask "$(t "Link fleet into Claude Code?" "¿Enlazar fleet en Claude Code?")" "$have_claude"; want_claude=$answer
+        echo "  $(t "Most other harnesses share" "La mayoría de los demás arneses comparten") $(tilde "${agents_link%/fleet}")${found_names:+ ($found_names)}." >/dev/tty
+        ask "$(t "Link fleet there?" "¿Enlazar fleet ahí?")" "$want_shared"; want_shared=$answer
+        echo
     fi
+    [ "$want_shared" = 0 ] || shared=$found_shared
 }
 
 link_all() {
-    linked=
+    linked=0
     if [ "$want_claude" = 1 ]; then
         link_skill "$claude_link" || fail "$(t "Couldn't link" "No pude enlazar") $(tilde "$claude_link")."
-        linked="$linked claude"
+        linked=1
         finish "$(t Linking Enlazando)" "Claude Code $arrow $(tilde "$claude_link")"
     fi
-    if [ "$want_codex" = 1 ] || [ "$want_opencode" = 1 ]; then
+    if [ "$want_shared" = 1 ]; then
         link_skill "$agents_link" || fail "$(t "Couldn't link" "No pude enlazar") $(tilde "$agents_link")."
+        linked=1
         names=
-        [ "$want_codex" = 1 ] && { names=Codex; linked="$linked codex"; }
-        if [ "$want_opencode" = 1 ]; then names="${names:+$names + }OpenCode"; linked="$linked opencode"; fi
-        finish "$(t Linking Enlazando)" "$names $arrow $(tilde "$agents_link")"
+        while IFS='|' read -r key name _; do
+            case " $shared " in *" $key "*) names="${names:+$names + }$name" ;; esac
+        done <<LIST
+$(shared_harnesses)
+LIST
+        finish "$(t Linking Enlazando)" "${names:-$(t "shared folder" "carpeta compartida")} $arrow $(tilde "$agents_link")"
     fi
 }
 
 outro() {
     echo
-    if [ -z "$linked" ]; then
+    if [ "$linked" = 0 ]; then
         echo "  $(t "fleet is installed but not linked into any harness. Link it by hand:" "fleet está instalado pero no enlazado en ningún arnés. Enlázalo a mano:")"
         echo "    ${bold}mkdir -p \"$(dirname "$claude_link")\" && ln -s \"$fleet_home/skills/fleet\" \"$claude_link\"$reset"
         echo "    ${bold}mkdir -p \"$(dirname "$agents_link")\" && ln -s \"$fleet_home/skills/fleet\" \"$agents_link\"$reset"
-        echo "  $(t "(the second one serves Codex and OpenCode)" "(el segundo sirve a Codex y OpenCode)")"
+        echo "  $(t "(the second one serves every harness except Claude Code)" "(el segundo sirve a todos los arneses menos Claude Code)")"
         echo
         return
     fi
     echo "  $(t "Start with:" "Empieza con:")"
-    case $linked in *claude*) echo "    Claude Code   ${bold}/fleet <task>$reset" ;; esac
-    case $linked in *opencode*) echo "    OpenCode      ${bold}/fleet <task>$reset" ;; esac
-    case $linked in *codex*) echo "    Codex         ${bold}\$fleet <task>$reset" ;; esac
+    [ "$want_claude" = 1 ] && echo "    $(pad "Claude Code" 17) ${bold}/fleet <task>$reset"
+    if [ "$want_shared" = 1 ]; then
+        while IFS='|' read -r key name call _; do
+            case " $shared " in *" $key "*) echo "    $(pad "$name" 17) ${bold}$call <task>$reset" ;; esac
+        done <<LIST
+$(shared_harnesses)
+LIST
+        [ -n "$shared" ] || echo "    ${bold}/fleet <task>$reset"
+    fi
     echo
     echo "  $(t "The first run in each harness does a one-time init: it picks the worker and checker models." \
         "La primera ejecución en cada arnés hace una configuración única: elige los modelos de worker y checker.")"
-    case $linked in *codex*) echo "  $(t "In Codex, restart it after that init so it sees the new agents." "En Codex, reinícialo tras esa configuración para que vea los agentes nuevos.")" ;; esac
+    case " $shared " in *" codex "*) echo "  $(t "In Codex, restart it after that init so it sees the new agents." "En Codex, reinícialo tras esa configuración para que vea los agentes nuevos.")" ;; esac
     if [ -n "$old" ] && [ "$old" != "$version" ]; then
         echo "  $(t "Your links and the agent files from that init are untouched." "Tus enlaces y los archivos de agentes de esa configuración siguen intactos.")"
     fi
@@ -395,16 +440,25 @@ uninstall() {
     rm -rf "$fleet_home"
     echo "  $(t Removed Quitado) $(tilde "$fleet_home")"
     echo
-    echo "  $(t "The agent files from the init are kept. Delete them by hand if you want them gone:" \
-        "Los archivos de agentes de la configuración se conservan. Bórralos a mano si quieres:")"
-    echo "    ~/.claude/agents/fleet-{worker,checker}.md"
-    echo "    ~/.config/opencode/agents/fleet-*.md"
-    echo "    ~/.codex/agents/fleet-*.toml"
-    echo
+    kept=
+    while IFS='|' read -r _ _ _ _ _ agents; do
+        [ -n "$agents" ] || continue
+        for file in "$agents"/fleet-worker.* "$agents"/fleet-checker.*; do
+            [ -f "$file" ] || continue
+            [ -n "$kept" ] || echo "  $(t "The agent files from the init are kept. Delete them by hand if you want them gone:" \
+                "Los archivos de agentes de la configuración se conservan. Bórralos a mano si quieres:")"
+            kept=1
+            echo "    $(tilde "$file")"
+        done
+    done <<LIST
+|||||${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents
+$(shared_harnesses)
+LIST
+    [ -z "$kept" ] || echo
 }
 
 main() {
-    want_claude=0 want_codex=0 want_opencode=0 explicit=0 yes=0 remove=0
+    want_claude=0 want_shared=0 shared='' explicit=0 yes=0 remove=0
     skip=0
     for argument in "$@"; do
         if [ "$skip" = 1 ]; then
@@ -414,15 +468,22 @@ main() {
         fi
         case $argument in
             --claude) want_claude=1 explicit=1 ;;
-            --codex) want_codex=1 explicit=1 ;;
-            --opencode) want_opencode=1 explicit=1 ;;
             -y | --yes) yes=1 ;;
             --uninstall) remove=1 ;;
             --lang)
                 skip=1
                 ;;
             -h | --help) usage; exit 0 ;;
-            *) echo "$(t "Unknown option" "Opción desconocida"): $argument" >&2; usage >&2; exit 2 ;;
+            *)
+                case "|$(shared_harnesses | cut -d '|' -f 1 | tr '\n' '|')" in
+                    *"|${argument#--}|"*) known=${argument#--} ;;
+                    *) known= ;;
+                esac
+                if [ -z "$known" ] || [ "$argument" != "--$known" ]; then
+                    echo "$(t "Unknown option" "Opción desconocida"): $argument" >&2; usage >&2; exit 2
+                fi
+                shared="$shared $known" want_shared=1 explicit=1
+                ;;
         esac
     done
 
@@ -484,7 +545,7 @@ main() {
     finish "$(t Verifying Verificando)" "$(t "SHA-256 matches" "SHA-256 coincide")"
 
     mkdir "$work/unpack"
-    tar -xzf "$work/$asset" -C "$work/unpack" 2>>"$work/log" && [ -f "$work/unpack/fleet-$version/skills/fleet/SKILL.md" ] ||
+    { tar -xzf "$work/$asset" -C "$work/unpack" 2>>"$work/log" && [ -f "$work/unpack/fleet-$version/skills/fleet/SKILL.md" ]; } ||
         fail "$(t "The download passed its checksum but is not a fleet release." "La descarga pasó la suma de control pero no es una versión de fleet.")" \
             "$(t "Run the same command again." "Vuelve a ejecutar el mismo comando.")"
     swap_in || fail "$(t "Couldn't write to" "No pude escribir en") $(tilde "$fleet_home")." \

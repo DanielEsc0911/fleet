@@ -10,6 +10,18 @@ body:
         - Claude Code
         - OpenCode
         - Codex
+        - Antigravity
+        - Kimi Code
+        - MiMo Code
+        - DeepSeek Harness
+        - Cursor
+        - Grok Build
+        - Copilot CLI
+        - Qwen Code
+        - Factory Droid
+        - Kilo Code
+        - Kiro
+        - Auggie
         - Other
     validations:
       required: true

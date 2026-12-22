@@ -16,6 +16,20 @@ assert_file "$S/init.md"
 assert_file "$S/agents/openai.yaml"
 grep -q 'allow_implicit_invocation: false' "$S/agents/openai.yaml" || bad "openai.yaml lacks allow_implicit_invocation: false"
 
+case_name "init mode"
+grep -q '^- .init. (alone):.*init\.md' "$S/SKILL.md" || bad "SKILL.md lacks the init mode"
+grep -q '/fleet init' "$S/init.md" || bad "init.md doesn't cover /fleet init"
+
+case_name "harness guide"
+assert_file "$S/harnesses.md"
+grep -q 'harnesses\.md' "$S/init.md" || bad "init.md doesn't point at harnesses.md"
+for name in Antigravity "Kimi Code" "MiMo Code" "DeepSeek Harness" Cursor "Grok Build" "Copilot CLI" "Qwen Code" \
+  "Factory Droid" "Kilo Code" Kiro Auggie; do
+  grep -q "^## $name" "$S/harnesses.md" || bad "harnesses.md has no section for $name"
+  grep -q "$name" "$ROOT/README.md" || bad "README.md doesn't mention $name"
+  grep -q "|$name|" "$ROOT/install/install.sh" || bad "install.sh doesn't know $name"
+done
+
 case_name "manifests parse"
 for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json; do
   if command -v node >/dev/null 2>&1; then

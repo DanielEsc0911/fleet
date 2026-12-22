@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- `/fleet init` shows the current worker and checker models and backing skills, and lets you keep, change or reset them.
+- Support for Antigravity, Kimi Code, MiMo Code, Cursor, Grok Build, Copilot CLI, Qwen Code, Factory Droid, Kilo Code, Kiro and Auggie, plus experimental support for DeepSeek Harness. Each has an installer flag and a section in `harnesses.md`.
+- npm package `fleet-skill`: `npx fleet-skill@latest` installs and updates the skill.
+
+### Changed
+- The installer asks once about `~/.agents/skills`, which every harness except Claude Code shares, instead of asking per harness.
+- `--uninstall` lists only the agent files that exist.
+- The README matches the landing page: Ember banners for light and dark, and a wave diagram.
+
 ## [1.0.2] - 2026-12-21
 
 ### Changed

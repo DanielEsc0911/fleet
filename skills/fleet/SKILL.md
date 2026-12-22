@@ -1,7 +1,7 @@
 ---
 name: fleet
-description: Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan. Use via /fleet [plan|go] [role=skill] <task | plan file>.
-argument-hint: "[plan|go] [planner=|builder=|reviewer=<skill|none>] <task | plan file>"
+description: Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan. Use only when the user calls it: /fleet [plan|go] [role=skill] <task | plan file>.
+argument-hint: "init | [plan|go] [planner=|builder=|reviewer=<skill|none>] <task | plan file>"
 disable-model-invocation: true
 ---
 
@@ -10,10 +10,11 @@ disable-model-invocation: true
 You are the architect. You plan, brief, dispatch and judge. Workers write the code, not you.
 
 ## Agents
-Builders, reviewers and fixers spawn as `fleet-worker`. The plan check spawns as `fleet-checker`. Each harness binds those names to models in its own agent files, so this skill never names a model. If either agent is missing from your spawnable agents, read `init.md` next to this file, do it once, then continue. Never substitute the session model or a fork: running workers on the expensive model defeats the point.
+Builders, reviewers and fixers spawn as `fleet-worker`. The plan check spawns as `fleet-checker`. Each harness binds those names to models in its own agent files, so this skill never names a model. In a harness without named agents, a `fleet-agents:` line in your instructions gives the model to pass on each spawn. If either agent has neither, read `init.md` next to this file, do it once, then continue. Never substitute the session model or a fork: running workers on the expensive model defeats the point.
 
 ## Arguments
 The first word is the mode:
+- `init` (alone): read `init.md` next to this file, reconfigure, then stop.
 - `plan`: plan, get it checked, then dispatch.
 - `go`: no planning phase, no check. Split the request into tasks and dispatch. A given plan file is the plan, and `.fleet/plan.md` resumes a run.
 - anything else (auto): use `plan` if tasks depend on each other, share files, or hinge on a design call (schema, API shape, migration, auth). Otherwise use `go`.
@@ -43,7 +44,7 @@ Agents read these. Never paste them into prompts.
 Spawn one checker: "Check .fleet/ against the repo: wrong assumptions, missing steps, bad ordering, file collisions inside a wave, vague acceptance criteria. Max 10 findings, one line each, worst first. No praise." Apply what's right, drop the rest, no second check.
 
 ## 4. Dispatch (per wave, in phases)
-One task per agent, ever. Never reuse an agent. Each agent phase is a single message spawning all its agents in parallel. Wait for all of them before the next phase.
+One task per agent, ever. Never reuse an agent. Each agent phase is a single message spawning all its agents in parallel. If the harness caps parallel agents, start the rest as slots free up. Wait for all of them before the next phase.
 1. Builders: "Builder for Tn. Read .fleet/plan.md, .fleet/Tn.md, then the builder guide if named. Do the task start to finish. Reply in ≤5 lines: DONE|BLOCKED, files changed, check result."
 2. Verify: run it once yourself, with output to `.fleet/Wk.verify.log`. Only the exit code enters your context.
 3. Reviewers: "Ruthless reviewer for Tn. Read .fleet/plan.md, .fleet/Tn.md, the reviewer guide if named, .fleet/Wk.verify.log, then the task's files (git diff if available). Hunt for bugs, unmet criteria, broken conventions, scope creep. Don't edit source. Write findings to .fleet/Tn.review.md, each tagged BLOCKING (must fix before this can be trusted) or NIT, with file:line and why. No praise. Reply with one line: PASS | FAIL <n blocking>."

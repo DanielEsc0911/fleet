@@ -1,5 +1,5 @@
 #!/bin/sh
-# shellcheck disable=SC1090,SC1091,SC2034,SC2015,SC2154
+# shellcheck disable=SC1090,SC1091,SC2034,SC2015,SC2016,SC2154
 . "$(dirname "$0")/lib.sh"
 sandbox
 
@@ -135,6 +135,57 @@ assert_missing "$TMP/precious/VERSION"
 FLEET_HOME=$TMP/precious run --uninstall
 assert_eq "$rc" 1 "uninstall exit"
 assert_file "$TMP/precious/data.txt"
+
+case_name "12 every shared-folder flag links ~/.agents/skills and prints its own command"
+for pair in 'codex|$fleet <task>' 'opencode|/fleet <task>' 'antigravity|/fleet <task>' 'kimi|/skill:fleet <task>' \
+  'mimo|/fleet <task>' 'deepseek|/fleet <task>' 'cursor|/fleet <task>' 'grok|/fleet <task>' 'copilot|/fleet <task>' \
+  'qwen|/fleet <task>' 'droid|/fleet <task>' 'kilo|/fleet <task>' 'kiro|/fleet <task>' 'auggie|/skill:fleet <task>'; do
+  reset_home
+  FLEET_VERSION=1.0.0 run "--${pair%%|*}"
+  assert_eq "$rc" 0 "exit for --${pair%%|*}"
+  assert_link_to "$HOME/.agents/skills/fleet" "$fh/skills/fleet"
+  assert_missing "$HOME/.claude/skills/fleet"
+  assert_contains "$out" "${pair#*|}"
+done
+
+case_name "13 detection by config folder"
+for pair in '.gemini/config|Antigravity' '.kimi-code|Kimi Code' '.config/mimocode|MiMo Code' '.dsh|DeepSeek Harness' \
+  '.cursor|Cursor' '.grok|Grok Build' '.qwen|Qwen Code' '.factory|Factory Droid' '.config/kilo|Kilo Code' \
+  '.kiro|Kiro' '.augment|Auggie'; do
+  reset_home
+  mkdir -p "$HOME/${pair%%|*}"
+  FLEET_VERSION=1.0.0 run --yes
+  assert_eq "$rc" 0 "exit for ${pair%%|*}"
+  assert_link_to "$HOME/.agents/skills/fleet" "$fh/skills/fleet"
+  assert_contains "$out" "Found      ${pair#*|}"
+done
+
+case_name "14 nothing detected links nothing"
+reset_home
+FLEET_VERSION=1.0.0 run --yes
+assert_eq "$rc" 0 "exit"
+assert_missing "$HOME/.agents/skills/fleet"
+assert_missing "$HOME/.claude/skills/fleet"
+assert_contains "$out" "not linked into any harness"
+
+case_name "15 flags link only what they name"
+reset_home
+mkdir -p "$HOME/.qwen" "$HOME/.claude"
+FLEET_VERSION=1.0.0 run --kimi
+assert_contains "$out" "Kimi Code"
+assert_not_contains "$out" "Qwen Code ->"
+assert_missing "$HOME/.claude/skills/fleet"
+
+case_name "16 uninstall lists only the agent files that exist"
+reset_home
+FLEET_VERSION=1.0.0 run --kimi
+mkdir -p "$HOME/.kimi-code/agents"
+echo x > "$HOME/.kimi-code/agents/fleet-worker.md"
+run --uninstall
+assert_eq "$rc" 0 "exit"
+assert_file "$HOME/.kimi-code/agents/fleet-worker.md"
+assert_contains "$out" ".kimi-code/agents/fleet-worker.md"
+assert_not_contains "$out" ".codex/agents"
 
 PATH=$REAL_PATH
 finish_tests
