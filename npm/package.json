@@ -1,6 +1,6 @@
 {
   "name": "fleet-skill",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Install and update the fleet skill for Claude Code, OpenCode, Codex and more.",
   "bin": {
     "fleet-skill": "fleet.js"

@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 - `/fleet init` shows the current worker and checker models and backing skills, and lets you keep, change or reset them.
 - Support for Antigravity, Kimi Code, MiMo Code, Cursor, Grok Build, Copilot CLI, Qwen Code, Factory Droid, Kilo Code, Kiro and Auggie, plus experimental support for DeepSeek Harness. Each has an installer flag and a section in `harnesses.md`.
