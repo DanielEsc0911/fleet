@@ -11,6 +11,13 @@ assert_contains "$fm" "disable-model-invocation: true"
 assert_contains "$fm" "description:"
 grep -Eiq 'sonnet|opus|haiku|gpt-' "$S/SKILL.md" && bad "SKILL.md names a concrete model"
 
+# YAML rejects ": " in an unquoted value, and `npx skills add` then skips the skill.
+badfm=$(awk 'NR==1{next} /^---$/{exit} /^[A-Za-z_-]+:[ ]+[^"\047 |>].*: /' "$S/SKILL.md")
+[ -z "$badfm" ] || bad "unquoted frontmatter value contains ': ': $badfm"
+
+case_name "plugin icon"
+assert_file "$ROOT/.claude-plugin/icon.png"
+
 case_name "support files"
 assert_file "$S/init.md"
 assert_file "$S/agents/openai.yaml"

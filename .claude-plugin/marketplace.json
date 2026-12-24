@@ -1,11 +1,12 @@
 {
   "name": "fleet",
+  "description": "Fleet: an architect mode that plans work and runs it through cheap fresh subagents.",
   "owner": { "name": "Daniel Escalona" },
   "plugins": [
     {
       "name": "fleet",
       "description": "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "source": "./",
       "author": { "name": "Daniel Escalona", "url": "https://daer.dev" }
     }

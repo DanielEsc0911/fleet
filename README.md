@@ -149,6 +149,12 @@ npx fleet-skill@latest
 
 It runs the same installer with the same flags (`npx fleet-skill@latest --claude --codex`), and running it again updates. Needs Node 18+, `curl`, `tar` and `gzip` on macOS, Linux or WSL. The release files are bundled in the package, so nothing is fetched from GitHub. To pin a version, use `npx fleet-skill@x.y.z`; `FLEET_VERSION` is ignored here.
 
+### skills CLI
+
+```sh
+npx skills add DanielEsc0911/fleet
+```
+
 ### Claude Code (plugin)
 
 ```text

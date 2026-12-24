@@ -1,6 +1,6 @@
 ---
 name: fleet
-description: Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan. Use only when the user calls it: /fleet [plan|go] [role=skill] <task | plan file>.
+description: "Architect/orchestrator mode. Plans the work, then pushes every task through cheap fresh subagents (builder, ruthless reviewer, fixer if needed) in parallel waves, with a strong-model check on the plan. Use only when the user calls it: /fleet [plan|go] [role=skill] <task | plan file>."
 argument-hint: "init | [plan|go] [planner=|builder=|reviewer=<skill|none>] <task | plan file>"
 disable-model-invocation: true
 ---

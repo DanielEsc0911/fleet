@@ -2,7 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.2] - 2026-12-23
+
+### Added
+- Plugin icon and marketplace description.
+- README: install with the skills CLI.
+
+### Fixed
+- `SKILL.md` frontmatter is valid YAML again, so `npx skills add` no longer skips the skill.
 
 ## [1.1.1] - 2026-12-22
 
