@@ -25,6 +25,8 @@ grep -q 'allow_implicit_invocation: false' "$S/agents/openai.yaml" || bad "opena
 
 case_name "init mode"
 grep -q '^- .init. (alone):.*init\.md' "$S/SKILL.md" || bad "SKILL.md lacks the init mode"
+# Codex copies the parent's whole conversation into each child unless told not to.
+grep -q 'fork_turns: "none"' "$S/SKILL.md" || bad "SKILL.md doesn't turn off context copying in Codex"
 grep -q '/fleet init' "$S/init.md" || bad "init.md doesn't cover /fleet init"
 
 case_name "harness guide"

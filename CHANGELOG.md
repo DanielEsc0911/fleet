@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-29
+
+### Changed
+- Briefs carry the context the architect already gathered, code excerpts included, so workers don't survey the repo again.
+- One coherent change is one task, tests and docs included. Fleet splits only into parts that share no new interface.
+- One reviewer per wave instead of one per task, and one review per wave.
+- Unfinished work, fixes and red checks go back to the task's own builder where the harness can message a finished agent. No tasks or waves are added once building starts.
+- The architect waits for a whole phase instead of polling, and workers report once, at the end.
+- The checker model reviews waves that touch stored data, sync, concurrency, migrations, auth or money. If you set fleet up before this version, run `/fleet init` once to update the checker's instructions.
+
+### Added
+- README: early cost, time and quality numbers against working solo.
+
+### Fixed
+- Codex workers no longer receive a copy of the architect's whole conversation.
+
 ## [1.1.2] - 2026-12-23
 
 ### Added

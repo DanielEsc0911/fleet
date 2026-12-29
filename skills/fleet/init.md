@@ -10,7 +10,7 @@ Goal: create two named subagents in this harness, `fleet-worker` and `fleet-chec
    - Codex: call your `list_agent_models` tool. It lists the visible models and the efforts each one supports. If it isn't available, run `codex debug models | jq -r '.models[] | select(.visibility=="list") | .slug'`. Effort is `model_reasoning_effort` (`low`, `medium`, `high`, ...).
 4. **Ask the user once.** Show both proposals and ask them to confirm or change. Also ask for the scope: user-level (default: works in every project, each person picks their own models) or project-level (committed, so the whole team shares the binding). If you can't ask because the run is non-interactive, use the proposals and say so in the report.
    Reconfiguring: in that same question, show the current values, `fleet:` line included, next to the proposals. The user can keep them, change any, or reset all (proposed models, no `fleet:` line). The scope stays unless they change it. If you can't ask, change nothing and report the current values.
-5. **Write both files** from the templates for your harness. Reconfiguring: edit only the model and effort of the files in effect. Moving from project-level to user-level means deleting the project files, or they keep winning. They may be shared with the team, so confirm first.
+5. **Write both files** from the templates for your harness. Reconfiguring: edit only the model and effort of the files in effect, and replace a checker body that still says `plan checker` with the current one. Moving from project-level to user-level means deleting the project files, or they keep winning. They may be shared with the team, so confirm first.
 6. **Set backing skills (optional).** If the user wants defaults for this harness, add `fleet: planner=… builder=… reviewer=…` to its user-level instructions file: Claude Code `~/.claude/CLAUDE.md`, Codex `~/.codex/AGENTS.md`, OpenCode `~/.config/opencode/AGENTS.md`. Only name skills that are installed in this harness. Keep a single `fleet:` line: replace it to change it, delete it to reset. If a project-level `fleet:` line overrides it, say so and leave that line alone.
 7. **Load the agents.** Claude Code and OpenCode pick them up within seconds. Codex only reads agent files at session start, so tell the user to restart Codex and re-run `$fleet`. If the agents still aren't spawnable on any harness, tell the user to restart and re-run the fleet command. Don't run fleet on the session model in the meantime.
 
@@ -18,7 +18,7 @@ Goal: create two named subagents in this harness, `fleet-worker` and `fleet-chec
 
 Both agents use the same bodies on every harness:
 - worker: `You are a fleet worker. Do exactly the one job in your dispatch prompt and nothing else. If .fleet/plan.md exists, its contract binds you.`
-- checker: `You are the fleet plan checker. Read and report only. Never edit files.`
+- checker: `You are the fleet checker. Do exactly the one check or review in your dispatch prompt and nothing else. Never edit source. Write only the findings file your dispatch names, if any.`
 
 Fill in `<name>`, the model and the effort for each of the two agents.
 

@@ -39,24 +39,24 @@ curl -fsSL https://fleet.daer.dev/install.sh | sh
 
 ## How a wave runs
 
-Every wave moves through the same phases. All builders go first, then all reviewers, and fixers only where a review failed.
+Every wave moves through the same phases. All builders go first, then one reviewer checks the whole wave, and only the tasks that failed get fixed.
 
 ```mermaid
 flowchart LR
     A["Architect<br/>plan + briefs"] --> B1["Builder T1"] & B2["Builder T2"] & B3["Builder T3"]
     B1 & B2 & B3 --> V["Verify<br/>runs once"]
-    V --> R1["Reviewer T1"] & R2["Reviewer T2"] & R3["Reviewer T3"]
-    R2 -- FAIL --> F["Fixer T2"]
-    R1 & R3 -- PASS --> G["Gate<br/>re-verify"]
+    V --> R["Reviewer<br/>whole wave"]
+    R -- "FAIL T2" --> F["Fixer T2"]
+    R -- PASS --> G["Gate<br/>re-verify"]
     F --> G
     G -. next wave .-> A
     classDef architect fill:#E4572E,stroke:#BC3A17,color:#190A05
     classDef crew fill:#1F8F8C,stroke:#12605F,color:#FFFFFF
     class A,V,G architect
-    class B1,B2,B3,R1,R2,R3,F crew
+    class B1,B2,B3,R,F crew
 ```
 
-Orange runs on your main agent, teal on cheap fresh subagents.
+Orange runs on your main agent, teal on cheap subagents. If a wave touches risky ground (stored data, sync, concurrency, migrations, auth or money), the strong checker model reviews it instead. A fix goes back to the task's own builder where the harness allows it.
 
 It's built for two things only: low token spend and long unattended runs.
 
@@ -229,11 +229,26 @@ Token note: planners that put complete code in the plan (superpowers' `writing-p
 
 ## Where the tokens actually go
 
-- **Cold starts and exploration.** Each subagent starts blank, so per-task briefs name the files and entry points. That way workers don't grep the whole repo.
-- **Orchestrator context.** Workers reply in ≤5 lines and reviewers reply with one line. Briefs, findings and test logs live in files, so the expensive model never reads code unless something conflicts.
+- **Cold starts and exploration.** Each subagent starts blank, so its brief carries the context the architect already gathered: decisions, gotchas and the relevant code excerpts. That way workers don't survey the repo again.
+- **Copied conversations.** Some harnesses can hand a subagent your whole conversation (Codex does by default), and it is billed again on every turn. Fleet turns that off.
+- **Too many agents.** Every agent has a fixed startup cost, and the architect pays for every reply. So one coherent change is one task, tests and docs included, each wave gets one review, and leftover work goes back to the same builder instead of a new agent.
+- **Waiting.** Each time the architect wakes up, its whole context is billed again. So it waits for a phase to finish instead of polling, and workers report once, at the end.
+- **Orchestrator context.** Workers reply in ≤5 lines and reviewers reply with one line. Briefs, findings and test logs live in files, so the expensive model doesn't re-read finished work unless something conflicts.
 - **Duplicate test runs.** The full verify runs once per phase, by the architect, not once per worker.
 - **Redos.** A vague brief costs a whole extra group. The bar is that a cold agent can finish its task from its brief alone.
 - **Loops and lost progress.** Every retry is capped, and results are recorded in `## Status`. After compaction, the run resumes instead of redoing finished tasks.
+
+### Early numbers
+
+One real feature in Codex, two runs each way, same main model at the same effort. Costs are tokens at public API prices, every agent included.
+
+| Average of two runs | Solo | fleet |
+| --- | --- | --- |
+| Cost | $4.29 | **$2.32** |
+| Time | **11.3 min** | 14.8 min |
+| Quality (0-100) | 83 | 84.5 |
+
+So about 46% cheaper, about 31% slower, and no real quality difference. It's a small sample from one task, and the scoring wasn't blind.
 
 ## Limits
 
